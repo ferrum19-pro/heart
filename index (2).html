@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Секретное сообщение</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: #050505;
+      color: #ffffff;
+      font-family: 'Courier New', Courier, monospace;
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    /* Экран консоли */
+    #terminal {
+      width: 90%;
+      max-width: 480px;
+      padding: 20px;
+      z-index: 10;
+    }
+
+    .log-line {
+      font-size: 15px;
+      line-height: 1.6;
+      margin-bottom: 10px;
+      min-height: 24px;
+    }
+
+    .tag-sys {
+      color: #e63946;
+      font-weight: bold;
+    }
+
+    .tag-ok {
+      color: #2a9d8f;
+      font-weight: bold;
+    }
+
+    .prompt-text {
+      color: #e0e0e0;
+      margin-top: 20px;
+      margin-bottom: 20px;
+      font-size: 16px;
+      opacity: 0;
+      transition: opacity 0.6s ease;
+    }
+
+    #open-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background-color: #781c36;
+      color: #ffffff;
+      border: 1px solid #c92a54;
+      padding: 14px 24px;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: bold;
+      letter-spacing: 1px;
+      cursor: pointer;
+      border-radius: 4px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.6s ease, background-color 0.2s, transform 0.1s;
+    }
+
+    #open-btn.visible {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    #open-btn:hover {
+      background-color: #9e2447;
+    }
+
+    #open-btn:active {
+      transform: scale(0.97);
+    }
+
+    .hint-text {
+      margin-top: 16px;
+      font-size: 13px;
+      color: #777777;
+      opacity: 0;
+      transition: opacity 0.6s ease;
+    }
+
+    /* Контейнер для сердца */
+    #heart-stage {
+      position: fixed;
+      inset: 0;
+      display: none;
+      justify-content: center;
+      align-items: center;
+    }
+
+    #heart-box {
+      position: relative;
+      width: 92vmin;
+      height: 92vmin;
+      max-width: 720px;
+      max-height: 720px;
+    }
+
+    .love-word {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      white-space: nowrap;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      opacity: 0;
+      animation: popIn 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      user-select: none;
+      text-shadow: 0 0 8px rgba(0, 0, 0, 0.9);
+    }
+
+    @keyframes popIn {
+      0% {
+        opacity: 0;
+        transform: translate(-50%, -50%) scale(0.4);
+      }
+      100% {
+        opacity: var(--target-opacity, 1);
+        transform: translate(-50%, -50%) scale(1);
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Начальный экран -->
+  <div id="terminal">
+    <div id="line1" class="log-line"></div>
+    <div id="line2" class="log-line"></div>
+    <div id="prompt" class="prompt-text">&gt; Секретное сообщение для тебя, открой его</div>
+    <button id="open-btn">🔒 СЕКРЕТНОЕ СООБЩЕНИЕ</button>
+    <div id="hint" class="hint-text">(или просто нажми в любом месте)</div>
+  </div>
+
+  <!-- Экран с сердцем -->
+  <div id="heart-stage">
+    <div id="heart-box"></div>
+  </div>
+
+  <!-- Аудио -->
+  <audio id="bg-music" src="music.mp3" loop></audio>
+
+  <script>
+    const phrases = [
+      "Я тебя люблю", "I love you", "Te amo", "Je t'aime", "Ich liebe dich",
+      "Ti amo", "사랑해", "愛してる", "我爱你", "Seni seviyorum",
+      "Anh yêu em", "Σ' αγαπώ", "Eu te amo", "Jag älskar dig", "Kocham cię",
+      "Ik hou van jou", "Aku cinta kamu", "ฉันรักเธอ", "Я тебе кохаю"
+    ];
+
+    const colors = ["#ff2a55", "#ff4d6d", "#ffffff", "#ff758f", "#e63946", "#ffb3c1"];
+
+    function typeLine(element, htmlPrefix, text, speed, callback) {
+      let i = 0;
+      element.innerHTML = htmlPrefix;
+      const timer = setInterval(() => {
+        element.innerHTML = htmlPrefix + text.slice(0, i + 1);
+        i++;
+        if (i >= text.length) {
+          clearInterval(timer);
+          if (callback) callback();
+        }
+      }, speed);
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      const line1 = document.getElementById("line1");
+      const line2 = document.getElementById("line2");
+      const prompt = document.getElementById("prompt");
+      const btn = document.getElementById("open-btn");
+      const hint = document.getElementById("hint");
+
+      typeLine(line1, '<span class="tag-sys">[system]</span> ', 'Initializing heart.PROTOCOL_v2.0...', 35, () => {
+        typeLine(line2, '<span class="tag-ok">[status]</span> ', 'READY', 50, () => {
+          prompt.style.opacity = "1";
+          btn.classList.add("visible");
+          hint.style.opacity = "1";
+          document.body.addEventListener("click", startAnimation, { once: true });
+        });
+      });
+    });
+
+    let started = false;
+
+    function startAnimation() {
+      if (started) return;
+      started = true;
+
+      const music = document.getElementById("bg-music");
+      if (music) {
+        music.play().catch(() => {});
+      }
+
+      document.getElementById("terminal").style.display = "none";
+      const stage = document.getElementById("heart-stage");
+      const box = document.getElementById("heart-box");
+      stage.style.display = "flex";
+
+      // Строим 5 концентрических слоёв сердца с равномерным шагом без наложений
+      const layers = [
+        { scale: 1.00, count: 44, sizeMin: 11, sizeMax: 14, opacity: 1.0 },
+        { scale: 0.78, count: 32, sizeMin: 10, sizeMax: 13, opacity: 0.9 },
+        { scale: 0.56, count: 22, sizeMin: 9,  sizeMax: 12, opacity: 0.85 },
+        { scale: 0.34, count: 12, sizeMin: 9,  sizeMax: 11, opacity: 0.8 },
+        { scale: 0.14, count: 4,  sizeMin: 9,  sizeMax: 10, opacity: 0.75 }
+      ];
+
+      const points = [];
+
+      layers.forEach((layer, layerIdx) => {
+        // Небольшой угловой сдвиг между слоями, чтобы слова шли в шахматном порядке
+        const angleOffset = (layerIdx % 2) * (Math.PI / layer.count);
+
+        for (let i = 0; i < layer.count; i++) {
+          const t = (Math.PI * 2 * i) / layer.count + angleOffset;
+
+          // Классическая формула сердца
+          const hx = 16 * Math.pow(Math.sin(t), 3);
+          const hy = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
+
+          // Лёгкий естественный разброс, чтобы не выглядело как линейка, но без наложений
+          const jitterX = (Math.random() - 0.5) * 0.45;
+          const jitterY = (Math.random() - 0.5) * 0.45;
+
+          const x = 50 + (hx * layer.scale + jitterX) * 2.65;
+          const y = 46 + (hy * layer.scale + jitterY) * 2.65;
+
+          points.push({
+            x,
+            y,
+            size: layer.sizeMin + Math.random() * (layer.sizeMax - layer.sizeMin),
+            opacity: layer.opacity
+          });
+        }
+      });
+
+      // Перемешиваем для живого эффекта появления
+      points.sort(() => Math.random() - 0.5);
+
+      let index = 0;
+      const interval = setInterval(() => {
+        if (index >= points.length) {
+          clearInterval(interval);
+          return;
+        }
+
+        const pt = points[index];
+        const span = document.createElement("span");
+        span.className = "love-word";
+        span.textContent = phrases[Math.floor(Math.random() * phrases.length)];
+        span.style.left = pt.x + "%";
+        span.style.top = pt.y + "%";
+        span.style.color = colors[Math.floor(Math.random() * colors.length)];
+        span.style.fontSize = `clamp(8px, ${(pt.size / 7).toFixed(2)}vmin, ${pt.size}px)`;
+        span.style.fontWeight = Math.random() > 0.55 ? "bold" : "normal";
+        span.style.setProperty("--target-opacity", pt.opacity);
+
+        box.appendChild(span);
+        index++;
+      }, 24);
+    }
+  </script>
+</body>
+</html>
+
+
